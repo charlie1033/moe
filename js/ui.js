@@ -108,8 +108,8 @@ const UI = {
     if (v && G.P && G.P.ui) { if (name === 'skills') G.P.ui.skillLvl = G.P.lvl; if (name === 'journal') G.P.ui.journalN = Object.keys(G.P.story.seen).length; }
     document.querySelectorAll('.mbtn').forEach(b => b.classList.toggle('on', !!this.open[b.dataset.m]));
     if (v && (name === 'shop' || name === 'stash') && !this.open.inv) { this.open.inv = true; $('#inv').classList.add('show'); }
-    if (name === 'help' && v) $('#saveInfo').textContent = (G.saveFail ? '⚠ 瀏覽器存檔失敗中！' : G.lastSave ? `瀏覽器存檔：${new Date(G.lastSave).toLocaleTimeString()}` : '')
-      + (FileSave.ok ? `　存檔檔案「${FileSave.handle.name}」：${G.lastFileSave ? new Date(G.lastFileSave).toLocaleTimeString() : '已連結'}` : '　（尚未連結存檔檔案）');
+    if (name === 'help' && v) $('#saveInfo').textContent = window.MOE_DESKTOP ? (G.saveFail ? '⚠ 存檔失敗中！' : G.lastSave ? `上次存檔：${new Date(G.lastSave).toLocaleTimeString()}` : '') : (G.saveFail ? '⚠ 瀏覽器存檔失敗中！' : G.lastSave ? `瀏覽器存檔：${new Date(G.lastSave).toLocaleTimeString()}` : '')
+      + (window.MOE_DESKTOP ? '' : FileSave.ok ? `　存檔檔案「${FileSave.handle.name}」：${G.lastFileSave ? new Date(G.lastFileSave).toLocaleTimeString() : '已連結'}` : '　（尚未連結存檔檔案）');
     if (name === 'shop' && v) this.refreshShop();
     if (name === 'stash' && v) this.refreshStash();
     if (name === 'gemshop' && v) this.refreshGemShop();

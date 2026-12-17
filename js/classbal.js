@@ -5,8 +5,12 @@
 //  ① 盜賊：毒刃 威力 1.0 → 1.25、中毒機率 40% → 50%；飛刀 威力 0.7 → 0.8
 //  ② 弓箭手：分裂箭 扇形角度 0.32 → 0.2（近距離時多射幾支也打得到同一隻），威力 0.95 → 1.05
 //     分裂箭本來就是清一群怪用的，打單一目標還是穿刺射擊比較強（這是刻意的）
+//  ③ v2.20.21 盜賊：毒刃搆得遠一點，距離 54 → 62、扇形 1.4 → 1.6（戰士重擊是 64／1.9），新角色不用貼到怪身上才打得到
+//  ④ v2.20.22 盜賊：近戰卻只有法師的生命（新角色 56，戰士 81、武士 76），自動試玩 8 場倒 5 場 → 職業加成多 15 點生命、15 護甲（跟武士一樣），毒刃威力 1.25 → 1.4（第 1 夜的墓穴守衛有 40 護甲，匕首砍不太動）
 //  法師實測不弱（火球 88），這次不動
 // =============================================================
-Object.assign(SKILLS.venom, { eff: 1.25, ail: Object.assign({}, SKILLS.venom.ail, { poison: 50 }), desc: '快速的刺擊，50% 機率中毒（可疊加）。匕首最順手。' });
+Object.assign(SKILLS.venom, { range: 62, arc: 1.6, eff: 1.25, ail: Object.assign({}, SKILLS.venom.ail, { poison: 50 }), desc: '快速的刺擊，50% 機率中毒（可疊加）。匕首最順手。' });
 Object.assign(SKILLS.knives, { eff: 0.8 });
 Object.assign(SKILLS.split, { spread: 0.2, eff: 1.05 });
+Object.assign(CLASSES.ranger.bonus, { life: 15, armour: 15 });
+SKILLS.venom.eff = 1.4;

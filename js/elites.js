@@ -56,7 +56,9 @@ hitMonster = function (m, pk, fromMinion, src, kb) {
 };
 // 死掉：分裂；寶藏怪掉一堆東西
 Hook.on('kill', m => {
-  if ((hasMod(m, 'split') || (G.world.mm && G.world.mm.flags && G.world.mm.flags.msplit && !m.boss && !m.splitChild && Math.random() < 0.25)) && !m.splitChild) {
+  if (!m) return;
+  // v2.20.22 防護：沒有怪物種類的擊殺（首領、測試送的假擊殺）不分裂，免得 makeMonster 讀不到怪物資料
+  if (MONSTERS[m.type] && (hasMod(m, 'split') || (G.world.mm && G.world.mm.flags && G.world.mm.flags.msplit && !m.boss && !m.splitChild && Math.random() < 0.25)) && !m.splitChild) {
     for (let i = 0; i < 2; i++) { const p = randomFloorNear(m.x, m.y, 30); const c = makeMonster(m.type, p.x, p.y, Math.max(1, m.mlvl - 2), 'normal', G.world.theme); c.maxLife = c.life = Math.round(c.maxLife * 0.45); c.scale = Math.max(1, (c.scale || 2) - 1); c.splitChild = true; c.aggro = true; G.mons.push(c); }
     burst(m.x, m.y, '#e0c0ff', 12, 140);
   }

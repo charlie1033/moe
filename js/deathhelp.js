@@ -65,7 +65,15 @@ const DeathHelp = {
       : L.how === '投射物' ? '遠處飛來的子彈可以橫著走開，或躲到石頭、柱子後面。'
       : L.big ? '首領打人很痛：生命剩一半就喝藥，拉開距離再打。'
       : '生命剩一半就喝藥（藥劑打怪會自己充回來）。';
+    // v2.20.20 倒下時生命藥劑還能喝：直接講出來（新手最常見的死因是忘了喝藥）
+    const left = this.flaskLeft();
+    if (left && !L.ail && !L.dot) return { text, hint: `倒下時你的生命藥劑還能喝 ${left} 次！生命剩一半就${ctlText('{f1}', true)}。` + (L.tele ? '紅色圈圈要翻滾躲開。' : '') };
     return { text, hint };
+  },
+  // 還能喝幾次生命藥劑（第 1 格是生命藥劑才算，提示裡的按鍵才對得上）
+  flaskLeft() {
+    const f = G.pl && G.pl.fl && G.pl.fl[0], F = f && typeof FLASKS !== 'undefined' && FLASKS[f.type];
+    return F && F.heal === 'life' && f.use > 0 ? Math.floor(f.c / f.use) : 0;
   },
   panel(keep) {
     const box = document.getElementById('death'), info = document.getElementById('deathInfo'); if (!box || !info) return;

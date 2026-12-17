@@ -125,6 +125,7 @@ const Pause = {
         <button data-p="help" class="pbig">操作說明</button>
         <button data-p="save" class="pbig">存檔</button>
         <button data-p="quit" class="pbig">存檔並回到選角畫面</button>
+        ${window.MOE_DESKTOP ? '<button data-p="exitapp" class="pbig">存檔並離開遊戲</button>' : ''}
         <div class="phint">${byCtl('按 Esc 繼續遊戲', '點「繼續遊戲」回到夢裡')}${G.lastSave ? `　·　上次存檔 ${new Date(G.lastSave).toLocaleTimeString()}` : ''}</div></div>`;
     } else p.innerHTML = this.settingsHTML();
     this.bind();
@@ -212,6 +213,7 @@ const Pause = {
     if (a === 'help') { this.hide(); return UI.toggle('help', true); }
     if (a === 'save') { saveGame(); UI.msg('已存檔', '#9fff9f'); return this.render(); }
     if (a === 'quit') { saveGame(); this.hide(); UI.closeAll(); return backToTitle(); }
+    if (a === 'exitapp') { saveGame(); return window.MOE_DESKTOP && window.MOE_DESKTOP.quit(); }   // v2.20.22 Windows 版：直接關掉遊戲
     if (a === 'fullscreen') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => UI.msg('這個瀏覽器不允許全螢幕', '#ff9a9a')); setTimeout(() => this.render(), 300); return; }
     if (a === 'test') { Sfx.init(); ['swing', 'hit', 'crit', 'kill', 'coin', 'rare'].forEach((n, i) => setTimeout(() => { Sfx.last[n] = 0; Sfx.play(n); }, i * 260)); return; }
     if (a === 'reset') {

@@ -258,7 +258,7 @@ const TitleScreen = (() => {
   const ver = () => { try { return JSON.parse(document.getElementById('bootList').textContent).v; } catch (e) { return ''; } };
   function menuHTML(c) {
     const sub = c ? `${c.name}　${CLASSES[c.cls] ? CLASSES[c.cls].name : ''}　等級 ${c.lvl}　最深第 ${c.maxTier || 1} 夜` : '';
-    return (c ? `<button data-ts="cont">繼續<small>${sub}</small></button>` : '') + '<button data-ts="chars">選擇角色</button><button data-ts="new">建立新角色</button><button data-ts="set">設定</button><button data-ts="cred">製作人員</button>';
+    return (c ? `<button data-ts="cont">繼續<small>${sub}</small></button>` : '') + '<button data-ts="chars">選擇角色</button><button data-ts="new">建立新角色</button><button data-ts="set">設定</button><button data-ts="cred">製作人員</button>' + (window.MOE_DESKTOP ? '<button data-ts="exit">離開遊戲</button>' : '');
   }
   function build() {
     root = document.getElementById('title');
@@ -288,6 +288,7 @@ const TitleScreen = (() => {
     if (a === 'set') { setOpen = true; Pause.open = true; Pause.view = 'settings'; Pause.waitKey = null; Pause.render(); return; }
     if (a === 'cred') return root.classList.add('cred');
     if (a === 'credx') return root.classList.remove('cred');
+    if (a === 'exit') return window.MOE_DESKTOP && window.MOE_DESKTOP.quit();   // v2.20.22 Windows 版
   }
   // 設定頁本來只能在遊戲中打開：「返回」和 Esc 原本會回到暫停畫面（要有角色），在開始畫面改成直接關掉
   const closeSet = () => { setOpen = false; Pause.hide(); };

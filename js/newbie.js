@@ -61,3 +61,38 @@ Hook.on('update', () => {
   for (const m of G.mons) if (m.summoned && !m._nbHp) { m._nbHp = 1; m.maxLife = Math.max(1, Math.round(m.maxLife * 0.5)); m.life = Math.min(m.life, m.maxLife); }
   const sm = G.mons.filter(m => m.summoned && !m.dead); for (const m of sm.slice(0, Math.max(0, sm.length - 3))) { m.dead = true; m.life = 0; G.mons.splice(G.mons.indexOf(m), 1); }
 });
+// =============================================================
+//  v2.20.20 試玩（新角色從頭玩第 1 夜，生命 55 的弓箭手、法師常常 10～30 秒就倒下）
+//  ④ 第 1 夜的開場：角色 3 級以下時，離起點 700 內的怪（不含精英守護者、區域首領、黃色精英）傷害 ×0.65，
+//     藍色魔法精英生命 ×0.75。開場那一間有時就是 4 隻送葬者或 2 隻魔法精英，先讓玩家打順手再說
+//  ⑤ 喝藥提醒：角色 6 級以下、生命掉到 35% 以下、第 1 格生命藥劑還能喝、沒在回血時，頭上跳「喝藥！按 1」
+//     每 12 秒最多一次、每張地圖最多 3 次；巢穴裡（有「不喝藥」的金檔）和「別喝藥」試煉中不提醒
+//  資料：怪身上 m._warm＝已經套過開場減傷（同一隻不會套兩次；存檔讀回來的夢不套）
+// =============================================================
+const NB_WARM = { R: 700, maxLvl: 3, dmg: 0.65, magicLife: 0.75 };
+Hook.on('stage', w => {
+  if (!w || w.kind !== 'map' || (w.tier || 99) !== 1 || w.bossRoom || !w.start || !G.P || (G.P.lvl || 1) > NB_WARM.maxLvl) return;
+  const sx = (w.start.x + w.start.w / 2) * TS, sy = (w.start.y + w.start.h / 2) * TS;
+  for (const m of G.mons) {
+    if (m._warm || m.dead || m.boss || m.guardian || m.chapBoss || m.summoned || m.rarity === 'rare') continue;
+    if (Math.hypot(m.x - sx, m.y - sy) > NB_WARM.R) continue;
+    m._warm = 1;
+    if (Array.isArray(m.dmg)) m.dmg = m.dmg.map(v => v * NB_WARM.dmg);
+    if (m.rarity === 'magic' && m.maxLife) { m.maxLife = Math.max(1, Math.round(m.maxLife * NB_WARM.magicLife)); m.life = Math.min(m.life, m.maxLife); }
+  }
+});
+const NbFlask = { t: 0, n: 0 };
+Hook.on('enterMap', () => { NbFlask.n = 0; NbFlask.t = 0; });
+Hook.on('update', dt => {
+  NbFlask.t -= dt;
+  const P = G.P, pl = G.pl, S = G.S, w = G.world;
+  if (NbFlask.t > 0 || NbFlask.n >= 3 || !P || !pl || !S || G.dead || (P.lvl || 1) > 6) return;
+  if (!w || w.kind !== 'map' || w.bossRoom || (G.trialRun && G.trialRun.id === 'nodrink')) return;
+  if (pl.life >= S.maxLife * LOW_LIFE || (pl.heal || []).some(h => h.kind === 0)) return;
+  const f = pl.fl && pl.fl[0], F = f && FLASKS[f.type];
+  if (!F || F.heal !== 'life' || f.c < f.use) return;
+  NbFlask.t = 12; NbFlask.n++;
+  const how = ctlText('{f1}', true);
+  G.texts.push({ x: pl.x, y: pl.y - 46, txt: '喝藥！' + how, color: '#ff8a7a', size: 13, t: 0, dur: 1.6 });
+  msgOnce('nbFlask', `生命快沒了：快喝生命藥劑（${how}）。藥劑打怪會自己充回來`, '#ffb0a0');
+});

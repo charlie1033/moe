@@ -422,6 +422,13 @@ function spawnPack(cx, cy, w) {
     const melee = w.theme.monsters.filter(k => !MONSTERS[k].ranged);
     if (melee.length) { if (MONSTERS[t1].ranged) t1 = pick(melee); if (MONSTERS[t2].ranged && Math.random() < (w.tier === 1 ? 0.7 : w.tier === 2 ? 0.4 : 0)) t2 = pick(melee); }
   }
+  // v2.20.21 第 1 夜的巨漢怪（送葬者：生命 70、一下 7～11，新角色生命只有 55）不當一群怪的主力，最多佔三分之一；
+  //   角色 3 級以下時，離起點 900 內的怪群完全不出巨漢（以前開場那一間有時就是 4 隻送葬者）
+  if (w.tier === 1) {
+    const brute = k => MONSTERS[k].role === 'brute', soft = w.theme.monsters.filter(k => !brute(k) && !MONSTERS[k].ranged);
+    const st = w.start, near = st && G.P && (G.P.lvl || 1) <= 3 && Math.hypot(cx - (st.x + st.w / 2) * TS, cy - (st.y + st.h / 2) * TS) < 900;
+    if (soft.length) { if (brute(t1)) t1 = pick(soft); if (near && brute(t2)) t2 = pick(soft); }
+  }
   const dens = (w.tier || 1) >= DEEP_TIER ? 1.5 + Math.min(2, ((w.tier || 1) - 10) * 0.1) : 1 + Math.min(1.2, tp * 0.05);   // v2.10 深層夢境怪群更大：第 11 夜 1.6 倍、第 20 夜 2.5 倍、第 30 夜起 3.5 倍
   const n = Math.max(2, Math.round(rint(4, 7) * w.mm.pack * dens * (1 + atlasVal('pack') / 100) * (w.tier === 1 ? 0.65 : w.tier === 2 ? 0.85 : 1)));   // v2.12.5 第 1 夜一群怪少 35%、第 2 夜少 15%
   for (let i = 0; i < n; i++) {
@@ -717,7 +724,7 @@ function buildBackupData() {
 // ---------- 自動存檔檔案：選一次存檔位置，之後每次存檔都寫進那個檔案（Chrome／Edge） ----------
 const FileSave = {
   handle: null, ok: false, busy: false, last: 0,
-  supported() { return 'showSaveFilePicker' in window; },
+  supported() { return !window.MOE_DESKTOP && 'showSaveFilePicker' in window; },   // v2.20.22 Windows 版本來就存在電腦裡，不用連結
   db() {
     return new Promise((res, rej) => { const r = indexedDB.open('yiwang_files', 1); r.onupgradeneeded = () => r.result.createObjectStore('h'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
   },
